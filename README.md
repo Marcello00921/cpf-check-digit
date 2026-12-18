@@ -1,0 +1,39 @@
+# cpf-check-digit
+
+How the two check digits of a Brazilian CPF (individual taxpayer number) are calculated, in a few lines of
+standard-library Python, with tests and an in-browser calculator.
+
+Live page: https://marcello00921.github.io/cpf-check-digit/
+
+```python
+>>> from cpf_check_digit import check_digits, is_valid, region
+>>> check_digits("280012389")
+'38'
+>>> is_valid("280.012.389-" + check_digits("280012389"))
+True
+>>> region("280.012.389")
+'PR, SC'
+```
+
+## The rule
+
+1. Multiply the 9 base digits by the weights 10 down to 2 and add.
+2. Remainder of the sum by 11: 0 or 1 gives 0; otherwise 11 minus the remainder.
+3. Repeat over the 10 digits (base + first check digit) with the weights 11 down to 2.
+
+## What it does not prove
+
+A valid CPF is only well formed. It does not mean the number was issued, is active, or belongs to the person
+giving it. Numbers with all digits equal pass the arithmetic and are rejected anyway.
+
+## Tests
+
+```
+python -m unittest discover -s tests
+```
+
+## Portuguese walkthrough
+
+[Dígito verificador do CPF: como calcular, passo a passo](https://guia.agrodocai.com.br/cursos/numeros/digito-verificador-do-cpf-como-calcular/?o=dv_gh-cpf)
+
+MIT license.

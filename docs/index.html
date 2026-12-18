@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPF check digit: how the last two digits are calculated</title>
+<meta name="description" content="How the two check digits of a Brazilian CPF are calculated, with the weights laid out digit by digit, a calculator that runs in your browser and a stdlib Python reference.">
+<link rel="canonical" href="https://marcello00921.github.io/cpf-check-digit/">
+<meta name="robots" content="index, follow">
+<style>
+:root{--card:#2F5D9E;--paper:#F2F5F9;--ink:#14213D;--soft:#5A6782;--ok:#1E7F5C;--bad:#B3261E;--line:#C9D3E3}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}
+h2{font-size:1.25rem;margin:2.5rem 0 .5rem}
+p,li{max-width:40rem}
+.lead{color:var(--soft);margin:0 0 2rem}
+label{display:block;font-weight:600;margin-bottom:.35rem}
+input{font:inherit;font-variant-numeric:tabular-nums;font-size:1.25rem;width:100%;max-width:18rem;padding:.55rem .75rem;border:2px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input:focus-visible,a:focus-visible{outline:3px solid var(--card);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:.3rem;margin:1.5rem 0 .5rem;font-variant-numeric:tabular-nums}
+.cell{text-align:center}
+.d{display:block;font-size:1.6rem;font-weight:700;padding:.35rem 0;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.dv .d{background:var(--card);color:#fff;border-color:var(--card)}
+.w{display:block;font-size:.85rem;color:var(--soft)}
+.sep{grid-column:span 11;height:0}
+.out{min-height:3.2rem;font-variant-numeric:tabular-nums}
+.out .ok{color:var(--ok);font-weight:600}
+.out .bad{color:var(--bad);font-weight:600}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1rem;overflow-x:auto}
+table{border-collapse:collapse;margin:.5rem 0}
+td,th{padding:.25rem .9rem .25rem 0;text-align:left;border-bottom:1px solid var(--line)}
+a{color:var(--card)}
+.pt{border-left:4px solid var(--card);padding:.25rem 0 .25rem 1rem;margin:2.5rem 0}
+footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
+@media (max-width:30rem){h1{font-size:1.6rem}.d{font-size:1.15rem}.w{font-size:.7rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>CPF check digit: how the last two digits are calculated</h1>
+<p class="lead">A Brazilian CPF has 11 digits. The last two are computed from the first nine, so a typo is caught before any lookup. Type nine digits and watch each weight do its part.</p>
+
+<label for="cpf">First nine digits (or a full CPF to check)</label>
+<input id="cpf" inputmode="numeric" autocomplete="off" value="280.012.389" aria-describedby="out">
+<div class="row" id="row" aria-hidden="true"></div>
+<div class="out" id="out" role="status" aria-live="polite"></div>
+
+<h2>The rule, step by step</h2>
+<ol>
+<li>Multiply the nine base digits by the weights 10, 9, 8, 7, 6, 5, 4, 3 and 2, and add the products.</li>
+<li>Divide the sum by 11. If the remainder is 0 or 1, the first check digit is 0. Otherwise it is 11 minus the remainder.</li>
+<li>For the second check digit, take the ten digits (the nine plus the first check digit) with the weights 11 down to 2 and repeat.</li>
+</ol>
+<p>Worked example, with the number printed in the Receita Federal leaflet: 280.012.389. The first sum is 162, 162 mod 11 is 8, so the first digit is 11 − 8 = 3. The second sum, over 2800123893, gives the digit 8. The check digits are 38.</p>
+
+<h2>What the check digits do not prove</h2>
+<p>A number that passes is only well formed. It does not mean the CPF was ever issued, that it is active, or that it belongs to the person giving it to you. Numbers with all eleven digits equal (eleven 1s, for example) pass the arithmetic and are still rejected. Status is checked on the Receita Federal site, not with math.</p>
+
+<h2>The ninth digit</h2>
+<p>The last base digit tells which fiscal region issued the number.</p>
+<table>
+<tr><th>9th digit</th><th>Region</th></tr>
+<tr><td>0</td><td>RS</td></tr><tr><td>1</td><td>DF, GO, MS, MT, TO</td></tr><tr><td>2</td><td>AC, AM, AP, PA, RO, RR</td></tr>
+<tr><td>3</td><td>CE, MA, PI</td></tr><tr><td>4</td><td>AL, PB, PE, RN</td></tr><tr><td>5</td><td>BA, SE</td></tr>
+<tr><td>6</td><td>MG</td></tr><tr><td>7</td><td>ES, RJ</td></tr><tr><td>8</td><td>SP</td></tr><tr><td>9</td><td>PR, SC</td></tr>
+</table>
+
+<h2>Reference implementation</h2>
+<pre><code>def check_digit(digits):
+    n = len(digits)                      # 9 or 10
+    total = sum(int(d) * w for d, w in zip(digits, range(n + 1, 1, -1)))
+    rest = total % 11
+    return "0" if rest &lt; 2 else str(11 - rest)</code></pre>
+<p>The full module, with tests, is <a href="https://github.com/Marcello00921/cpf-check-digit">on GitHub</a> (Python standard library only, MIT).</p>
+
+<div class="pt" lang="pt-BR">
+<p><strong>Em português:</strong> <a href="https://guia.agrodocai.com.br/cursos/numeros/digito-verificador-do-cpf-como-calcular/?o=dv_gh-cpf">Dígito verificador do CPF: como calcular, passo a passo</a>, com a conta feita à mão, o que ela prova e o que não prova, e uma calculadora que roda só no navegador.</p>
+</div>
+
+<footer>Nothing you type here leaves your browser.</footer>
+</main>
+<script>
+(function(){
+  var inp=document.getElementById('cpf'),row=document.getElementById('row'),out=document.getElementById('out');
+  function dv(s){var n=s.length,t=0;for(var i=0;i<n;i++){t+=(+s[i])*(n+1-i);}var r=t%11;return {d:r<2?0:11-r,sum:t,rest:r};}
+  function cell(d,w,isDv){return '<span class="cell'+(isDv?' dv':'')+'"><span class="d">'+d+'</span><span class="w">'+w+'</span></span>';}
+  function draw(){
+    var s=inp.value.replace(/\D/g,'');
+    if(s.length!==9&&s.length!==11){row.innerHTML='';out.innerHTML='Type 9 digits to calculate, or 11 to check. You have '+s.length+'.';return;}
+    var b=s.slice(0,9),a=dv(b),c=dv(b+a.d),full=b+a.d+c.d,html='';
+    for(var i=0;i<9;i++){html+=cell(b[i],'×'+(10-i),false);}
+    html+=cell(a.d,'1st',true)+cell(c.d,'2nd',true);
+    row.innerHTML=html;
+    var msg='Sum 1: '+a.sum+', remainder '+a.rest+' → '+a.d+'. Sum 2: '+c.sum+', remainder '+c.rest+' → '+c.d+'. ';
+    if(s.length===11){
+      var same=/^(\d)\1{10}$/.test(s);
+      msg+= (s===full&&!same)?'<span class="ok">'+fmt(s)+' is well formed.</span>':'<span class="bad">'+fmt(s)+' does not match'+(same?' (all digits equal)':'; expected '+fmt(full))+'.</span>';
+    }else{msg+='Full number: <strong>'+fmt(full)+'</strong>.';}
+    out.innerHTML=msg;
+  }
+  function fmt(s){return s.slice(0,3)+'.'+s.slice(3,6)+'.'+s.slice(6,9)+'-'+s.slice(9);}
+  inp.addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>
