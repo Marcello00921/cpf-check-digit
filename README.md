@@ -21,6 +21,11 @@ True
 2. Remainder of the sum by 11: 0 or 1 gives 0; otherwise 11 minus the remainder.
 3. Repeat over the 10 digits (base + first check digit) with the weights 11 down to 2.
 
+## The ninth digit
+
+`region()` reads the last base digit, which tells the fiscal region of the address given at the first registration (not
+where the person lives today). The 0-to-9 table, in Portuguese: [Nono dígito do CPF: qual estado ele indica](https://guia.agrodocai.com.br/cursos/numeros/nono-digito-do-cpf-qual-estado/?o=dv_gh-cpf-regiao).
+
 ## What it does not prove
 
 A valid CPF is only well formed. It does not mean the number was issued, is active, or belongs to the person
