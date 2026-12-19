@@ -59,7 +59,7 @@ footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
 
 <h2>What the check digits do not prove</h2>
 <p>A number that passes is only well formed. It does not mean the CPF was ever issued, that it is active, or that it belongs to the person giving it to you. Numbers with all eleven digits equal (eleven 1s, for example) pass the arithmetic and are still rejected. Status is checked on the Receita Federal site, not with math.</p>
-<p>Whether bank accounts were opened under a CPF is a different question, answered by the Central Bank's free Registrato report. In Portuguese: <a href="https://guia.agrodocai.com.br/cursos/numeros/como-saber-se-tem-conta-aberta-em-seu-nome/?o=dv_gh-cpf-conta">Como saber se tem conta aberta em seu nome</a>.</p>
+<p>Whether bank accounts were opened under a CPF is a different question, answered by the Central Bank's free Registrato report.</p>
 
 <h2>The ninth digit</h2>
 <p>The last base digit tells which fiscal region issued the number.</p>
@@ -69,11 +69,10 @@ footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
 <tr><td>3</td><td>CE, MA, PI</td></tr><tr><td>4</td><td>AL, PB, PE, RN</td></tr><tr><td>5</td><td>BA, SE</td></tr>
 <tr><td>6</td><td>MG</td></tr><tr><td>7</td><td>ES, RJ</td></tr><tr><td>8</td><td>SP</td></tr><tr><td>9</td><td>PR, SC</td></tr>
 </table>
-<p>It is the region of the address given at the first registration, not where the person lives today. In Portuguese, with the table explained: <a href="https://guia.agrodocai.com.br/cursos/numeros/nono-digito-do-cpf-qual-estado/?o=dv_gh-cpf-regiao">Nono dígito do CPF: qual estado ele indica</a>.</p>
+<p>It is the region of the address given at the first registration, not where the person lives today.</p>
 
 <h2>Same idea, another number: the boleto barcode</h2>
 <p>The 44-digit barcode of a Brazilian bank slip (boleto) carries one check digit, at position 5, with a modulo-11 rule close to the CPF one: weights 2 to 9 from right to left, repeating, over the other 43 digits. The digit is 11 minus the remainder, and a result of 0, 10 or 11 becomes 1. In the fictitious barcode 00191168700000150000000001234567890123456717 (bank 001, BRL 150.00) the sum is 682, the remainder is 0, so the digit is 1, the fifth digit printed.</p>
-<p>What each of the 44 positions means and how the 47-digit typed line regroups them, in Portuguese: <a href="https://guia.agrodocai.com.br/cursos/numeros/codigo-de-barras-do-boleto/?o=dv_gh-cpf-boleto">Código de barras do boleto: o que significa cada número</a>.</p>
 
 <h2>Reference implementation</h2>
 <pre><code>def check_digit(digits):
@@ -82,10 +81,6 @@ footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
     rest = total % 11
     return "0" if rest &lt; 2 else str(11 - rest)</code></pre>
 <p>The full module, with tests, is <a href="https://github.com/Marcello00921/cpf-check-digit">on GitHub</a> (Python standard library only, MIT).</p>
-
-<div class="pt" lang="pt-BR">
-<p><strong>Em português:</strong> <a href="https://guia.agrodocai.com.br/cursos/numeros/digito-verificador-do-cpf-como-calcular/?o=dv_gh-cpf">Dígito verificador do CPF: como calcular, passo a passo</a>, com a conta feita à mão, o que ela prova e o que não prova, e uma calculadora que roda só no navegador.</p>
-</div>
 
 <footer>Nothing you type here leaves your browser.</footer>
 </main>

@@ -35,7 +35,7 @@ On Windows PowerShell type `curl.exe` instead of `curl`. The second line prints 
 ## The ninth digit
 
 `region()` reads the last base digit, which tells the fiscal region of the address given at the first registration (not
-where the person lives today). The 0-to-9 table, in Portuguese: [Nono dígito do CPF: qual estado ele indica](https://guia.agrodocai.com.br/cursos/numeros/nono-digito-do-cpf-qual-estado/?o=dv_gh-cpf-regiao).
+where the person lives today).
 
 ## What it does not prove
 
@@ -43,7 +43,7 @@ A valid CPF is only well formed. It does not mean the number was issued, is acti
 giving it. Numbers with all digits equal pass the arithmetic and are rejected anyway.
 
 Whether bank accounts were opened under a CPF is a different question, answered by the Central Bank's free
-Registrato report, not by the check digits. In Portuguese: [Como saber se tem conta aberta em seu nome](https://guia.agrodocai.com.br/cursos/numeros/como-saber-se-tem-conta-aberta-em-seu-nome/?o=dv_gh-cpf-conta).
+Registrato report, not by the check digits.
 
 ## Same idea, another number: the boleto barcode
 
@@ -64,17 +64,10 @@ True
 False
 ```
 
-What each of the 44 positions means (bank, currency, due-date factor, amount, free field) and how the 47-digit
-typed line regroups them, in Portuguese: [Código de barras do boleto: o que significa cada número](https://guia.agrodocai.com.br/cursos/numeros/codigo-de-barras-do-boleto/?o=dv_gh-cpf-boleto).
-
 ## Tests
 
 ```
 python -m unittest discover -s tests
 ```
-
-## Portuguese walkthrough
-
-[Dígito verificador do CPF: como calcular, passo a passo](https://guia.agrodocai.com.br/cursos/numeros/digito-verificador-do-cpf-como-calcular/?o=dv_gh-cpf)
 
 MIT license.
