@@ -15,6 +15,17 @@ True
 'PR, SC'
 ```
 
+## Install
+
+One file, Python 3.8+ and the standard library only. No clone, no pip:
+
+```sh
+curl -fsSL -O https://raw.githubusercontent.com/Marcello00921/cpf-check-digit/main/cpf_check_digit.py
+python -c "from cpf_check_digit import check_digits; print(check_digits('280012389'))"
+```
+
+On Windows PowerShell type `curl.exe` instead of `curl`. The second line prints `38`.
+
 ## The rule
 
 1. Multiply the 9 base digits by the weights 10 down to 2 and add.
