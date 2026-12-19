@@ -26,6 +26,9 @@ True
 A valid CPF is only well formed. It does not mean the number was issued, is active, or belongs to the person
 giving it. Numbers with all digits equal pass the arithmetic and are rejected anyway.
 
+Whether bank accounts were opened under a CPF is a different question, answered by the Central Bank's free
+Registrato report, not by the check digits. In Portuguese: [Como saber se tem conta aberta em seu nome](https://guia.agrodocai.com.br/cursos/numeros/como-saber-se-tem-conta-aberta-em-seu-nome/?o=dv_gh-cpf-conta).
+
 ## Tests
 
 ```
