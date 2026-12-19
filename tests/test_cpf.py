@@ -1,5 +1,6 @@
 import doctest
 import os
+import re
 import sys
 import unittest
 
@@ -50,6 +51,20 @@ class TestCPF(unittest.TestCase):
 
     def test_doctests(self):
         self.assertEqual(doctest.testmod(cpf).failed, 0)
+
+    def test_readme_examples(self):
+        # the README examples (CPF and the boleto barcode section) run as doctests
+        readme = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "README.md")
+        with open(readme, encoding="utf-8") as f:
+            text = f.read()
+        # only the inside of ```python fences, so the closing fence is not read as expected output
+        blocks = re.findall(r"```python\n(.*?)```", text, flags=re.S)
+        self.assertGreaterEqual(len(blocks), 2)
+        test = doctest.DocTestParser().get_doctest("\n".join(blocks), {}, "README.md", readme, 0)
+        runner = doctest.DocTestRunner()
+        runner.run(test)
+        self.assertGreater(runner.tries, 0)
+        self.assertEqual(runner.failures, 0)
 
 
 if __name__ == "__main__":

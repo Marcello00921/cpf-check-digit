@@ -45,6 +45,28 @@ giving it. Numbers with all digits equal pass the arithmetic and are rejected an
 Whether bank accounts were opened under a CPF is a different question, answered by the Central Bank's free
 Registrato report, not by the check digits. In Portuguese: [Como saber se tem conta aberta em seu nome](https://guia.agrodocai.com.br/cursos/numeros/como-saber-se-tem-conta-aberta-em-seu-nome/?o=dv_gh-cpf-conta).
 
+## Same idea, another number: the boleto barcode
+
+The 44-digit barcode of a Brazilian bank slip (boleto) carries one check digit, at position 5, with a modulo-11 rule
+close to the CPF one: weights 2 to 9 from right to left, repeating, over the other 43 digits; the digit is 11 minus the
+remainder, and a result of 0, 10 or 11 becomes 1. The example below lands on that last case (the remainder is 0).
+
+```python
+>>> def boleto_check_digit(barcode):
+...     body = barcode[:4] + barcode[5:]          # the 43 digits without position 5
+...     total = sum(int(d) * (2 + i % 8) for i, d in enumerate(reversed(body)))
+...     digit = 11 - total % 11
+...     return 1 if digit in (0, 10, 11) else digit
+>>> barcode = "00191168700000150000000001234567890123456717"   # fictitious: bank 001, BRL 150.00
+>>> boleto_check_digit(barcode) == int(barcode[4])
+True
+>>> boleto_check_digit(barcode[:20] + "9" + barcode[21:]) == int(barcode[4])   # one digit typed wrong
+False
+```
+
+What each of the 44 positions means (bank, currency, due-date factor, amount, free field) and how the 47-digit
+typed line regroups them, in Portuguese: [Código de barras do boleto: o que significa cada número](https://guia.agrodocai.com.br/cursos/numeros/codigo-de-barras-do-boleto/?o=dv_gh-cpf-boleto).
+
 ## Tests
 
 ```
