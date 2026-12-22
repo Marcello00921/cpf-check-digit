@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NF-e access key with letters: the alphanumeric CNPJ check digit</title>
+<meta name="description" content="Brazil's NF-e access key can now contain letters. The official pattern, the modulo-11 check digit, a checker that runs in your browser and a stdlib Python module.">
+<link rel="canonical" href="https://marcello00921.github.io/cpf-check-digit/nfe-access-key.html">
+<meta name="robots" content="index, follow">
+<style>
+@font-face{font-family:"Instrument Serif";font-weight:400;font-display:swap;src:url(/_astro/instrument-serif-latin-400-normal.DnYpCC2O.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/_astro/instrument-serif-latin-400-italic.DKMiL14s.woff2) format("woff2")}
+@font-face{font-family:"Geist Variable";font-weight:100 900;font-display:swap;src:url(/_astro/geist-latin-wght-normal.BgDaEnEv.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono Variable";font-weight:100 900;font-display:swap;src:url(/_astro/geist-mono-latin-wght-normal.XN7g48iV.woff2) format("woff2")}
+:root{color-scheme:light dark;--card:oklch(.435 .095 62);--on:#fff;--paper:oklch(.968 .006 85);--box:oklch(.988 .004 85);--ink:oklch(.185 .006 75);--soft:oklch(.415 .008 75);--ok:oklch(.415 .1 155);--bad:oklch(.455 .155 25);--line:oklch(.8 .011 80)}
+@media (prefers-color-scheme:dark){:root{--card:oklch(.8 .078 78);--on:oklch(.16 .005 80);--paper:oklch(.165 .004 80);--box:oklch(.2 .004 80);--ink:oklch(.935 .006 85);--soft:oklch(.725 .008 82);--ok:oklch(.76 .115 155);--bad:oklch(.72 .145 25);--line:oklch(.36 .007 80)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Geist Variable",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:2.7rem;line-height:1.1;text-wrap:balance;margin:0 0 .5rem;letter-spacing:-.01em}
+h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:1.6rem;line-height:1.2;margin:2.5rem 0 .5rem}
+p,li{max-width:40rem;overflow-wrap:anywhere}
+.lead{color:var(--soft);margin:0 0 2rem}
+label{display:block;font-weight:600;margin-bottom:.35rem}
+input{font:inherit;font-family:"Geist Mono Variable",ui-monospace,Consolas,monospace;font-size:1rem;width:100%;padding:.55rem .75rem;border:2px solid var(--line);border-radius:6px;background:var(--box);color:var(--ink)}
+input:focus-visible,a:focus-visible{outline:3px solid var(--card);outline-offset:2px}
+.out{min-height:3.2rem;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+code,pre{font-family:"Geist Mono Variable",ui-monospace,Consolas,monospace;font-size:.92em}
+code{overflow-wrap:anywhere}
+pre{background:var(--box);border:1px solid var(--line);border-radius:6px;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;margin:.5rem 0;width:100%}
+td,th{padding:.25rem .9rem .25rem 0;text-align:left;border-bottom:1px solid var(--line)}
+a{color:var(--card)}
+footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
+@media (max-width:30rem){h1{font-size:2.1rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>NF-e access key with letters: how to validate it</h1>
+<p class="lead">Since July 2026 a new Brazilian CNPJ (company number) may contain letters. The 44-character access key of an electronic invoice carries the issuer's CNPJ, so code that expects 44 digits starts rejecting real invoices.</p>
+
+<label for="key">Access key (spaces and the XML <code>NFe</code> prefix are fine)</label>
+<input id="key" autocomplete="off" spellcheck="false" aria-describedby="out">
+<div class="out" id="out" role="status" aria-live="polite"></div>
+
+<h2>Two habits that break</h2>
+<ul>
+<li>Validating with <code>^\d{44}$</code>: a key with letters fails.</li>
+<li>Cleaning input with <code>replace(/\D/g, "")</code> or <code>re.sub(r"\D", "", s)</code>: the letters are silently deleted and the key gets shorter.</li>
+</ul>
+<p>Also check database columns typed as numbers, and any <code>int()</code> over a CNPJ or a key.</p>
+
+<h2>The pattern</h2>
+<pre><code>^[0-9]{6}[A-Z0-9]{12}[0-9]{26}$</code></pre>
+<table>
+<tr><th>Positions</th><th>Field</th></tr>
+<tr><td>1-2</td><td>State code (cUF)</td></tr>
+<tr><td>3-6</td><td>Year and month (AAMM)</td></tr>
+<tr><td>7-20</td><td>Issuer CNPJ: 12 letters or digits, then 2 digits</td></tr>
+<tr><td>21-22</td><td>Document model (55 NF-e, 65 NFC-e)</td></tr>
+<tr><td>23-25</td><td>Series</td></tr>
+<tr><td>26-34</td><td>Invoice number</td></tr>
+<tr><td>35</td><td>Emission type</td></tr>
+<tr><td>36-43</td><td>Numeric code</td></tr>
+<tr><td>44</td><td>Check digit</td></tr>
+</table>
+
+<h2>The check digit</h2>
+<ol>
+<li>Turn every character into a value: its ASCII code minus 48. Digits keep their value; <code>A</code> is 17, <code>B</code> is 18.</li>
+<li>Weigh the values from right to left with 2, 3, 4, 5, 6, 7, 8, 9, then start again at 2, and add.</li>
+<li>Take the remainder by 11. A remainder of 0 or 1 gives 0; otherwise the digit is 11 minus the remainder.</li>
+</ol>
+<p>The CNPJ itself uses the same rule, once for each of its two check digits. The Receita Federal example is <code>12.ABC.345/01DE-35</code>.</p>
+
+<h2>Python, one file, no dependencies</h2>
+<pre><code>curl -fsSL -O https://raw.githubusercontent.com/Marcello00921/cpf-check-digit/main/br_nfe_key.py
+python br_nfe_key.py "12.ABC.345/01DE-35"</code></pre>
+<p>The command exits with 1 when something is invalid, so it works in scripts. <a href="https://github.com/Marcello00921/cpf-check-digit">Source and tests on GitHub</a>.</p>
+
+<h2>Sources and limits</h2>
+<p>Pattern and calculation: <a href="https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=5ZkvIZt10mQ%3D">Nota Técnica Conjunta 2025.001</a> and the <a href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf">Receita Federal check digit manual</a> (both in Portuguese). The note says some letters may end up excluded; this checker accepts A to Z. A valid check digit does not mean the invoice was authorized: that is checked with the tax authority.</p>
+
+<footer><a href="./">CPF check digit</a></footer>
+</main>
+<script>
+// core-start
+function mod11(s){let t=0;for(let i=0;i<s.length;i++)t+=(s.charCodeAt(s.length-1-i)-48)*(2+i%8);const r=t%11;return r<2?"0":String(11-r)}
+function parse(v){let k=v.replace(/[\s.\/-]/g,"").toUpperCase();if(k.startsWith("NFE"))k=k.slice(3);
+if(!/^[0-9]{6}[A-Z0-9]{12}[0-9]{26}$/.test(k))return{error:"not a 44-character access key ("+k.length+" characters)"};
+const dv=mod11(k.slice(0,43));if(dv!==k[43])return{error:"wrong check digit, expected "+dv};
+const m=k.slice(4,6);if(m<"01"||m>"12")return{error:"month out of range"};
+return{uf:k.slice(0,2),year:"20"+k.slice(2,4),month:m,cnpj:k.slice(6,20),model:k.slice(20,22),series:k.slice(22,25),number:k.slice(25,34)}}
+// core-end
+const input=document.getElementById("key"),out=document.getElementById("out");
+function show(){const r=parse(input.value);out.textContent="";const p=document.createElement("p");
+if(!input.value.trim()){return}
+p.className=r.error?"bad":"ok";p.textContent=r.error?r.error:"Well formed. CNPJ "+r.cnpj+", "+r.year+"-"+r.month+", state "+r.uf+", model "+r.model+", series "+r.series+", number "+r.number;out.appendChild(p)}
+input.addEventListener("input",show);
+const base="35260712ABC34501DE3555001000000123112345678";input.value=base+mod11(base);show();
+</script>
+</body>
+</html>

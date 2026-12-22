@@ -64,6 +64,28 @@ True
 False
 ```
 
+## Alphanumeric CNPJ and NF-e access key
+
+Since July 2026 a new CNPJ (company number) may contain letters, so the 44-character access key of an electronic
+invoice (NF-e, NFC-e, CT-e) may too. `\d{44}` rejects those keys, and stripping non-digits silently corrupts them.
+`br_nfe_key.py` is a second standalone file:
+
+```python
+>>> from br_nfe_key import cnpj_check_digits, is_valid_access_key
+>>> cnpj_check_digits("12ABC34501DE")
+'35'
+>>> is_valid_access_key("35260712ABC34501DE3555001000000123112345678" + "7")
+True
+```
+
+```sh
+curl -fsSL -O https://raw.githubusercontent.com/Marcello00921/cpf-check-digit/main/br_nfe_key.py
+python br_nfe_key.py "12.ABC.345/01DE-35"
+```
+
+Checker in the browser and the field layout:
+https://marcello00921.github.io/cpf-check-digit/nfe-access-key.html
+
 ## Tests
 
 ```

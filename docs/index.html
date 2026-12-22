@@ -8,35 +8,39 @@
 <link rel="canonical" href="https://marcello00921.github.io/cpf-check-digit/">
 <meta name="robots" content="index, follow">
 <style>
-:root{--card:#2F5D9E;--paper:#F2F5F9;--ink:#14213D;--soft:#5A6782;--ok:#1E7F5C;--bad:#B3261E;--line:#C9D3E3}
+@font-face{font-family:"Instrument Serif";font-weight:400;font-display:swap;src:url(/_astro/instrument-serif-latin-400-normal.DnYpCC2O.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/_astro/instrument-serif-latin-400-italic.DKMiL14s.woff2) format("woff2")}
+@font-face{font-family:"Geist Variable";font-weight:100 900;font-display:swap;src:url(/_astro/geist-latin-wght-normal.BgDaEnEv.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono Variable";font-weight:100 900;font-display:swap;src:url(/_astro/geist-mono-latin-wght-normal.XN7g48iV.woff2) format("woff2")}
+:root{color-scheme:light dark;--card:oklch(.435 .095 62);--on:#fff;--paper:oklch(.968 .006 85);--box:oklch(.988 .004 85);--ink:oklch(.185 .006 75);--soft:oklch(.415 .008 75);--ok:oklch(.415 .1 155);--bad:oklch(.455 .155 25);--line:oklch(.8 .011 80)}
+@media (prefers-color-scheme:dark){:root{--card:oklch(.8 .078 78);--on:oklch(.16 .005 80);--paper:oklch(.165 .004 80);--box:oklch(.2 .004 80);--ink:oklch(.935 .006 85);--soft:oklch(.725 .008 82);--ok:oklch(.76 .115 155);--bad:oklch(.72 .145 25);--line:oklch(.36 .007 80)}}
 *{box-sizing:border-box}
-html{color-scheme:light}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Geist Variable",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}
-h2{font-size:1.25rem;margin:2.5rem 0 .5rem}
-p,li{max-width:40rem}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:2.7rem;line-height:1.1;text-wrap:balance;margin:0 0 .5rem;letter-spacing:-.01em}
+h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:1.6rem;line-height:1.2;margin:2.5rem 0 .5rem}
+p,li{max-width:40rem;overflow-wrap:anywhere}
 .lead{color:var(--soft);margin:0 0 2rem}
 label{display:block;font-weight:600;margin-bottom:.35rem}
-input{font:inherit;font-variant-numeric:tabular-nums;font-size:1.25rem;width:100%;max-width:18rem;padding:.55rem .75rem;border:2px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input{font:inherit;font-variant-numeric:tabular-nums;font-size:1.25rem;width:100%;max-width:18rem;padding:.55rem .75rem;border:2px solid var(--line);border-radius:6px;background:var(--box);color:var(--ink)}
 input:focus-visible,a:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 .row{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:.3rem;margin:1.5rem 0 .5rem;font-variant-numeric:tabular-nums}
 .cell{text-align:center}
-.d{display:block;font-size:1.6rem;font-weight:700;padding:.35rem 0;border-radius:4px;background:#fff;border:1px solid var(--line)}
-.dv .d{background:var(--card);color:#fff;border-color:var(--card)}
+.d{display:block;font-size:1.6rem;font-weight:700;padding:.35rem 0;border-radius:4px;background:var(--box);border:1px solid var(--line)}
+.dv .d{background:var(--card);color:var(--on);border-color:var(--card)}
 .w{display:block;font-size:.85rem;color:var(--soft)}
 .sep{grid-column:span 11;height:0}
 .out{min-height:3.2rem;font-variant-numeric:tabular-nums}
 .out .ok{color:var(--ok);font-weight:600}
 .out .bad{color:var(--bad);font-weight:600}
-code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
-pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1rem;overflow-x:auto}
+code,pre{font-family:"Geist Mono Variable",ui-monospace,Consolas,monospace;font-size:.92em}
+pre{background:var(--box);border:1px solid var(--line);border-radius:6px;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
 table{border-collapse:collapse;margin:.5rem 0}
 td,th{padding:.25rem .9rem .25rem 0;text-align:left;border-bottom:1px solid var(--line)}
 a{color:var(--card)}
 .pt{border-left:4px solid var(--card);padding:.25rem 0 .25rem 1rem;margin:2.5rem 0}
 footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
-@media (max-width:30rem){h1{font-size:1.6rem}.d{font-size:1.15rem}.w{font-size:.7rem}}
+@media (max-width:30rem){h1{font-size:2.1rem}.d{font-size:1.15rem}.w{font-size:.7rem}}
 </style>
 </head>
 <body>
@@ -73,6 +77,9 @@ footer{color:var(--soft);font-size:.9rem;margin-top:3rem}
 
 <h2>Same idea, another number: the boleto barcode</h2>
 <p>The 44-digit barcode of a Brazilian bank slip (boleto) carries one check digit, at position 5, with a modulo-11 rule close to the CPF one: weights 2 to 9 from right to left, repeating, over the other 43 digits. The digit is 11 minus the remainder, and a result of 0, 10 or 11 becomes 1. In the fictitious barcode 00191168700000150000000001234567890123456717 (bank 001, BRL 150.00) the sum is 682, the remainder is 0, so the digit is 1, the fifth digit printed.</p>
+
+<h2>Company numbers now take letters</h2>
+<p>Since July 2026 a new CNPJ may contain letters, and so may the access key of an electronic invoice. See <a href="nfe-access-key.html">how to validate an NF-e access key with letters</a>.</p>
 
 <h2>Reference implementation</h2>
 <pre><code>def check_digit(digits):
