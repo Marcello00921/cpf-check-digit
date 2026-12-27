@@ -27,6 +27,9 @@ __all__ = ["cnpj_check_digits", "is_valid_cnpj", "access_key_check_digit",
 CNPJ = re.compile(r"[A-Z0-9]{12}[0-9]{2}")
 # Official pattern (NT Conjunta 2025.001): letters only where the CNPJ base sits.
 ACCESS_KEY = re.compile(r"[0-9]{6}[A-Z0-9]{12}[0-9]{26}")
+# IBGE codes of the 26 states and the Federal District.
+STATE_CODES = frozenset(
+    "11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53".split())
 
 
 def _mod11(chars):
@@ -78,6 +81,8 @@ def parse_access_key(key):
         raise ValueError("not a 44-character access key")
     if _mod11(k[:43]) != k[43]:
         raise ValueError("wrong check digit")
+    if k[0:2] not in STATE_CODES:
+        raise ValueError("unknown state code")
     if not "01" <= k[4:6] <= "12":
         raise ValueError("month out of range")
     return {"uf": k[0:2], "year": "20" + k[2:4], "month": k[4:6], "cnpj": k[6:20],

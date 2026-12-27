@@ -57,6 +57,19 @@ class AccessKey(unittest.TestCase):
         for pos in (0, 5, 18, 20, 43):
             self.assertFalse(m.is_valid_access_key(KEY[:pos] + "A" + KEY[pos + 1:]), pos)
 
+    def test_state_code(self):
+        valid = ("11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 "
+                 "31 32 33 35 41 42 43 50 51 52 53").split()
+        for code in valid:
+            base = code + BASE43[2:]
+            self.assertTrue(m.is_valid_access_key(base + m.access_key_check_digit(base)), code)
+        for code in ("00", "18", "34", "99"):
+            base = code + BASE43[2:]
+            key = base + m.access_key_check_digit(base)
+            with self.assertRaisesRegex(ValueError, "unknown state code"):
+                m.parse_access_key(key)
+            self.assertFalse(m.is_valid_access_key(key), code)
+
     def test_bad_month(self):
         base = BASE43[:4] + "13" + BASE43[6:]
         self.assertFalse(m.is_valid_access_key(base + m.access_key_check_digit(base)))
@@ -81,8 +94,13 @@ class PageMatchesPython(unittest.TestCase):
         rng = random.Random(1)
         pick = lambda abc, n: "".join(rng.choice(abc) for _ in range(n))
         keys = []
+        states = ("11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 "
+                  "31 32 33 35 41 42 43 50 51 52 53").split()
         for _ in range(300):
-            base = (pick("0123456789", 4) + "%02d" % rng.randint(1, 12)
+            # Mostly real state codes, or nearly every key is rejected up front
+            # and the comparison proves little; sometimes a random one.
+            state = rng.choice(states) if rng.random() < 0.9 else pick("0123456789", 2)
+            base = (state + pick("0123456789", 2) + "%02d" % rng.randint(1, 12)
                     + pick("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", 12) + pick("0123456789", 25))
             dv = m.access_key_check_digit(base)
             keys += [base + dv, base + str((int(dv) + 1) % 10)]
