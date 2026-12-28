@@ -3,7 +3,7 @@
 How the two check digits of a Brazilian CPF (individual taxpayer number) are calculated, in a few lines of
 standard-library Python, with tests and an in-browser calculator.
 
-Live page: https://marcello00921.github.io/cpf-check-digit/
+Live page: https://marcellozamproni.com/cpf-check-digit/
 
 ```python
 >>> from cpf_check_digit import check_digits, is_valid, region
@@ -84,7 +84,7 @@ python br_nfe_key.py "12.ABC.345/01DE-35"
 ```
 
 Checker in the browser and the field layout:
-https://marcello00921.github.io/cpf-check-digit/nfe-access-key.html
+https://marcellozamproni.com/cpf-check-digit/nfe-access-key.html
 
 ## Tests
 
