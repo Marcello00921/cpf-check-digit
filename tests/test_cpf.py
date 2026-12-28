@@ -1,6 +1,7 @@
 import doctest
 import os
 import re
+import subprocess
 import sys
 import unittest
 
@@ -36,6 +37,27 @@ class TestCPF(unittest.TestCase):
         self.assertFalse(cpf.is_valid("2800123893"))
         with self.assertRaises(ValueError):
             cpf.check_digits("12345")
+
+    def test_cli_exit_code(self):
+        script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "cpf_check_digit.py")
+
+        def run(*args):
+            return subprocess.run([sys.executable, script, *args],
+                                  capture_output=True, text=True)
+
+        ok = run(FULL)
+        self.assertEqual(ok.returncode, 0)
+        self.assertIn(FULL + " valid", ok.stdout)
+        bad = run("123")
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("123 invalid", bad.stdout)
+        both = run("123", FULL)  # invalid first: the valid one is still printed
+        self.assertEqual(both.returncode, 1)
+        self.assertIn("123 invalid", both.stdout)
+        self.assertIn(FULL + " valid", both.stdout)
+        self.assertEqual(run(BASE).returncode, 0)  # a 9-digit base prints its check digits
+        self.assertEqual(run().returncode, 0)
 
     def test_region(self):
         self.assertEqual(cpf.region(BASE), "PR, SC")

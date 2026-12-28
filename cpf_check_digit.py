@@ -80,9 +80,13 @@ def region(cpf):
 
 
 if __name__ == "__main__":
+    bad = 0
     for arg in sys.argv[1:] or ["280.012.389"]:
         d = _digits(arg)
         if len(d) == 9:
             print(arg, "->", check_digits(d))
         else:
-            print(arg, "valid" if is_valid(d) else "invalid")
+            ok = is_valid(d)
+            print(arg, "valid" if ok else "invalid")
+            bad += not ok
+    sys.exit(1 if bad else 0)
